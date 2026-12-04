@@ -1,0 +1,3 @@
+# Tested with Python 3.11 on Windows 11. mediapipe also installs opencv-contrib-python and numpy.
+mediapipe==1.3.0
+pyserial==3.5
