@@ -73,6 +73,15 @@ bool lineOverflow = false;      // current line too long: ignore it until '\n'
 void setup() {
   Serial.begin(SERIAL_BAUD);    // no while(!Serial): the eye must run without a PC
 
+  // Keep every panel deselected while the shared SPI bus starts.
+  pinMode(TFT1_CS, OUTPUT);
+  pinMode(TFT2_CS, OUTPUT);
+  pinMode(TFT3_CS, OUTPUT);
+  digitalWrite(TFT1_CS, HIGH);
+  digitalWrite(TFT2_CS, HIGH);
+  digitalWrite(TFT3_CS, HIGH);
+  SPI.begin();
+
   for (uint8_t i = 0; i < DISPLAY_COUNT; i++) {
     displays[i]->begin();
     displays[i]->setRotation(0);

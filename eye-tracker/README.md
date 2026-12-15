@@ -72,10 +72,14 @@ Use a separate **CS** pin for each display:
 | TFT 3 CS | D5 |
 | All DC | D3 |
 | All RST | D2 |
-| All SCK / MOSI | Shared SPI clock / data |
+| All SCK | D8 (SPI clock) |
+| All MOSI / SDA | D10 (SPI data) |
+| All GND | XIAO GND |
 
-Connect power and ground to all three displays, with a supply that can handle their
-combined current. The sketch updates the screens sequentially; they show the same eye.
+Connect each display's VCC to the voltage its module supports (usually 3.3 V), and
+connect its LED/BL pin as the module requires. A dark backlight looks like a blank
+screen even when SPI is working. Use a supply that can handle all three backlights.
+The sketch updates the screens sequentially; they show the same eye.
 
 ### Flash the sketch
 
