@@ -202,6 +202,10 @@ def open_camera(index: int):
 
     if sys.platform == "win32":
         backends = [cv2.CAP_DSHOW, cv2.CAP_MSMF]
+    elif sys.platform == "darwin":
+        # Select Apple's camera backend explicitly. CAP_ANY can pick a backend
+        # that doesn't expose the built-in FaceTime camera on some macOS setups.
+        backends = [cv2.CAP_AVFOUNDATION, cv2.CAP_ANY]
     else:
         backends = [cv2.CAP_ANY]
     for backend in backends:

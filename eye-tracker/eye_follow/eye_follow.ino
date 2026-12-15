@@ -19,11 +19,19 @@
 #warning "USB CDC On Boot is Disabled: Serial is the UART pins, not USB, so the eye will not hear the PC. Enable it under Tools."
 #endif
 
-#define TFT_CS   D1
+// The displays share SPI clock/data plus DC and reset. Each display needs
+// its own CS line so the other two stay deselected while it is updated.
+#define TFT1_CS  D1
+#define TFT2_CS  D4
+#define TFT3_CS  D5
 #define TFT_RST  D2
 #define TFT_DC   D3
 
-Adafruit_GC9A01A tft(TFT_CS, TFT_DC, TFT_RST);
+Adafruit_GC9A01A tft1(TFT1_CS, TFT_DC, TFT_RST);
+Adafruit_GC9A01A tft2(TFT2_CS, TFT_DC, TFT_RST);
+Adafruit_GC9A01A tft3(TFT3_CS, TFT_DC, TFT_RST);
+Adafruit_GC9A01A *displays[] = { &tft1, &tft2, &tft3 };
+const uint8_t DISPLAY_COUNT = sizeof(displays) / sizeof(displays[0]);
 
 const int SCREEN_W = 240;
 const int SCREEN_H = 240;
@@ -65,9 +73,11 @@ bool lineOverflow = false;      // current line too long: ignore it until '\n'
 void setup() {
   Serial.begin(SERIAL_BAUD);    // no while(!Serial): the eye must run without a PC
 
-  tft.begin();
-  tft.setRotation(0);
-  tft.fillScreen(GC9A01A_BLACK);
+  for (uint8_t i = 0; i < DISPLAY_COUNT; i++) {
+    displays[i]->begin();
+    displays[i]->setRotation(0);
+    displays[i]->fillScreen(GC9A01A_BLACK);
+  }
 }
 
 void loop() {
@@ -114,7 +124,9 @@ void loop() {
 
   // 4. Draw frame to canvas and push to display
   drawEye();
-  tft.drawRGBBitmap(0, 0, canvas.getBuffer(), SCREEN_W, SCREEN_H);
+  for (uint8_t i = 0; i < DISPLAY_COUNT; i++) {
+    displays[i]->drawRGBBitmap(0, 0, canvas.getBuffer(), SCREEN_W, SCREEN_H);
+  }
 
   delay(20);
 }

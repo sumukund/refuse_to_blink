@@ -1,6 +1,7 @@
 # Eye tracker
 
 Makes the round GC9A01A eye look at whoever is standing in front of the webcam.
+The board sketch mirrors the same animation to three TFTs.
 This folder has nothing to do with the SvelteKit site.
 
 - `tracker.py`: PC side. Reads the webcam, finds people with MediaPipe Pose, picks the
@@ -8,7 +9,8 @@ This folder has nothing to do with the SvelteKit site.
 - `eye_follow/eye_follow.ino`: board side. The same eye drawing and blinking as before,
   plus a serial reader. It follows the PC's targets and goes back to random glances
   1.5 s after the last one (nobody in view, or the tracker isn't running).
-- `run-tracker.bat`: double-click shortcut for the tracker.
+- `run-tracker.bat`: Windows shortcut for the tracker.
+- `run-tracker.sh`: macOS launcher; creates a local `.venv` and installs Python dependencies on first run.
 
 Everything runs on this computer. Webcam frames are never saved or uploaded. The only
 download is the pose model (about 6 MB, from Google's MediaPipe model server), fetched
@@ -17,12 +19,38 @@ into `models/` on the first run.
 Protocol: one line per target, `x,y\n`, x in -30..30 and y in -20..20 (the pupil offsets the
 sketch already uses; negative y is up).
 
-## 1. Install (once)
+## macOS
+
+Install Python 3.14 (for example, from python.org or with `brew install python@3.14`),
+connect the board by USB, then from Terminal run:
+
+```sh
+cd /path/to/eye-tracker
+chmod +x run-tracker.sh
+./run-tracker.sh
+```
+
+The first launch creates `.venv` in this folder and installs the dependencies. It
+downloads the pose model the first time the tracker starts. macOS may ask Terminal
+for camera access; allow it in **System Settings → Privacy & Security → Camera**.
+The launcher accepts tracker options, for example `./run-tracker.sh --list-ports`.
+Press `q` in the preview or Ctrl+C in Terminal to quit.
+
+To upload the board sketch, open `eye_follow/eye_follow.ino` in Arduino IDE, select
+the XIAO ESP32S3 board and its `/dev/cu.*` port, and upload. Close Serial Monitor
+before launching the tracker. If automatic port detection does not find it, pass
+the port explicitly, such as `./run-tracker.sh --port /dev/cu.usbmodemXXXX`.
+
+## Windows setup
+
+The commands below are for Windows PowerShell.
+
+### Install (once)
 
 The Python environment lives outside the repo so Vite's file watcher doesn't scan it.
 
 ```powershell
-py -3.11 -m venv $env:USERPROFILE\.venvs\eye-tracker
+py -3.14 -m venv $env:USERPROFILE\.venvs\eye-tracker
 ```
 
 ```powershell
@@ -32,7 +60,24 @@ py -3.11 -m venv $env:USERPROFILE\.venvs\eye-tracker
 The sketch needs the Adafruit GC9A01A and Adafruit GFX libraries (already installed in
 `Documents\Arduino\libraries` on this PC) and the esp32 board package.
 
-## 2. Flash the sketch
+### Wire three TFTs
+
+Connect all three displays' **SCK**, **MOSI**, **DC**, and **RST** pins in parallel.
+Use a separate **CS** pin for each display:
+
+| TFT | XIAO ESP32S3 pin |
+| --- | --- |
+| TFT 1 CS | D1 |
+| TFT 2 CS | D4 |
+| TFT 3 CS | D5 |
+| All DC | D3 |
+| All RST | D2 |
+| All SCK / MOSI | Shared SPI clock / data |
+
+Connect power and ground to all three displays, with a supply that can handle their
+combined current. The sketch updates the screens sequentially; they show the same eye.
+
+### Flash the sketch
 
 Board: **Seeed XIAO ESP32S3**, which shows up as `USB Serial Device (COM40)`, USB ID `303A:1001`.
 
@@ -50,7 +95,7 @@ type `30,0` and press Enter. The eye should look hard to one side, then start wa
 again 1.5 s later. **Close the Serial Monitor afterwards**: only one program can use the
 port at a time.
 
-## 3. Find the COM port
+### Find the COM port
 
 The tracker finds the board by itself (`--port auto`). To see what's connected:
 
@@ -61,7 +106,7 @@ The tracker finds the board by itself (`--port auto`). To see what's connected:
 You can also look in Device Manager under Ports (COM & LPT). The port number can change
 if you use a different USB socket.
 
-## 4. Run the tracker
+### Run the tracker
 
 Double-click `run-tracker.bat`, or:
 
