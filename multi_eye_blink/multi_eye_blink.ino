@@ -2,7 +2,6 @@
 #include <Adafruit_GFX.h>
 #include <Adafruit_GC9A01A.h>
 
-// Shared SPI/DC/RST wiring; every screen has an independent chip-select.
 #define TFT1_CS  D1
 #define TFT2_CS  D4
 #define TFT3_CS  D5
@@ -23,11 +22,11 @@ const int CENTER_Y = SCREEN_H / 2;
 GFXcanvas16 canvas(SCREEN_W, SCREEN_H);
 
 // Colors (RGB565)
-#define COL_SCLERA    0xFFFF // White
-#define COL_IRIS      0x04DF // Cyan/Blue
-#define COL_IRIS_RING 0x0293 // Darker Blue
-#define COL_PUPIL     0x0000 // Black
-#define COL_EYELID    0x18E3 // Dark Slate
+#define COL_SCLERA    0x0194 
+#define COL_IRIS_RING 0xFFFF 
+#define COL_IRIS      0x05BC 
+#define COL_PUPIL     0x0000 
+#define COL_EYELID    0x0067 
 
 float pupilX = 0, pupilY = 0;
 int targetX = 0, targetY = 0;
@@ -110,10 +109,6 @@ void drawEye() {
   canvas.fillCircle(ix, iy, 58, COL_IRIS_RING);
   canvas.fillCircle(ix, iy, 52, COL_IRIS);
   canvas.fillCircle(ix, iy, 26, COL_PUPIL);
-
-  // Specular catchlights
-  canvas.fillCircle(ix - 18, iy - 18, 9, GC9A01A_WHITE);
-  canvas.fillCircle(ix - 8, iy - 26, 4, GC9A01A_WHITE);
 
   // Top and bottom eyelids
   if (lidHeight > 0) {
