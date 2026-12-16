@@ -389,8 +389,7 @@ class PersonDetector:
 
 
 def pick_main(people: list[Person], prev_head: tuple[float, float] | None) -> Person | None:
-    """Biggest (usually closest) person, with a bonus for whoever we were already
-    following so the eye doesn't flick between two similar-sized people."""
+    """Biggest (usually closest) person."""
     def score(p: Person) -> float:
         s = p.area
         if prev_head and math.dist(p.head, prev_head) < 0.15:
